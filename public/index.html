@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM LUDU</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>👑 FM LUDU</h1>
+    <p class="subtitle">Play with your friends online</p>
+
+    <section class="room">
+      <button id="create">CREATE ROOM</button>
+      <input id="roomCode" placeholder="Enter Room Code" maxlength="6">
+      <button id="join">JOIN ROOM</button>
+      <p id="status">Waiting for players...</p>
+      <p id="connectionStatus">Connecting...</p>
+    </section>
+
+    <section id="gamePanel">
+      <section class="game-board" id="board">
+        <div class="home red-home">
+          <h3>RED</h3>
+          <div class="home-inner">
+            <div class="piece" data-player="0" data-token="0">🔴</div>
+            <div class="piece" data-player="0" data-token="1">🔴</div>
+            <div class="piece" data-player="0" data-token="2">🔴</div>
+            <div class="piece" data-player="0" data-token="3">🔴</div>
+          </div>
+        </div>
+
+        <div class="home green-home">
+          <h3>GREEN</h3>
+          <div class="home-inner">
+            <div class="piece" data-player="1" data-token="0">🟢</div>
+            <div class="piece" data-player="1" data-token="1">🟢</div>
+            <div class="piece" data-player="1" data-token="2">🟢</div>
+            <div class="piece" data-player="1" data-token="3">🟢</div>
+          </div>
+        </div>
+
+        <div class="home blue-home">
+          <h3>BLUE</h3>
+          <div class="home-inner">
+            <div class="piece" data-player="2" data-token="0">🔵</div>
+            <div class="piece" data-player="2" data-token="1">🔵</div>
+            <div class="piece" data-player="2" data-token="2">🔵</div>
+            <div class="piece" data-player="2" data-token="3">🔵</div>
+          </div>
+        </div>
+
+        <div class="home yellow-home">
+          <h3>YELLOW</h3>
+          <div class="home-inner">
+            <div class="piece" data-player="3" data-token="0">🟡</div>
+            <div class="piece" data-player="3" data-token="1">🟡</div>
+            <div class="piece" data-player="3" data-token="2">🟡</div>
+            <div class="piece" data-player="3" data-token="3">🟡</div>
+          </div>
+        </div>
+
+        <div class="center-home">👑<br>FM LUDU</div>
+      </section>
+
+      <div class="controls">
+        <button id="roll" disabled>ROLL DICE 🎲</button>
+        <h2 id="dice">-</h2>
+      </div>
+
+<section id="resultPanel" hidden>
+  <h2 id="resultTitle">GAME OVER</h2>
+  <p id="resultMessage"></p>
+</section>
+
+<button id="restart" type="button">RESTART GAME 🔄</button>
+
+      <section class="voice-panel">
+        <h3>🎙️ Voice Chat</h3>
+        <button id="micToggle" disabled>MIC OFF</button>
+        <p id="voiceStatus">Microphone is off</p>
+      </section>
+
+      <button id="leaveRoom">LEAVE ROOM</button>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM LUDU</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>👑 FM LUDU</h1>
+    <p class="subtitle">Play with your friend online</p>
+
+    <section class="room">
+      <button id="create">CREATE ROOM</button>
+      <input id="roomCode" placeholder="Enter Room Code">
+      <button id="join">JOIN ROOM</button>
+      <p id="status">Waiting for players...</p>
+    </section>
+
+    <section class="game-board" id="board">
+
+      <div class="home red-home">
+        <div class="home-title">RED</div>
+        <div class="pieces">
+          <span>🔴</span><span>🔴</span>
+          <span>🔴</span><span>🔴</span>
+        </div>
+      </div>
+
+      <div class="home green-home">
+        <div class="home-title">GREEN</div>
+        <div class="pieces">
+          <span>🟢</span><span>🟢</span>
+          <span>🟢</span><span>🟢</span>
+        </div>
+      </div>
+
+      <div class="home blue-home">
+        <div class="home-title">BLUE</div>
+        <div class="pieces">
+          <span>🔵</span><span>🔵</span>
+          <span>🔵</span><span>🔵</span>
+        </div>
+      </div>
+
+      <div class="home yellow-home">
+        <div class="home-title">YELLOW</div>
+        <div class="pieces">
+          <span>🟡</span><span>🟡</span>
+          <span>🟡</span><span>🟡</span>
+        </div>
+      </div>
+
+      <div class="center-home">
+        <div class="center-title">FM</div>
+        <div class="center-subtitle">LUDU</div>
+        <div class="center-dice">🎲</div>
+      </div>
+
+    </section>
+
+    <button id="roll" disabled>ROLL DICE 🎲</button>
+    <h2 id="dice">-</h2>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

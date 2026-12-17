@@ -1,0 +1,314 @@
+
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+app.use(express.static("public"));
+
+const rooms = new Map();
+const finishedRooms = new Set();
+
+const SAFE_SQUARES = [0, 8, 13, 21, 26, 34, 39, 47];
+
+// Count active players
+function activePlayerCount(room) {
+  return room.players.filter(Boolean).length;
+}
+
+// Find next active player
+function nextActivePlayer(room, currentPlayer) {
+  for (let i = 1; i <= room.players.length; i++) {
+    const next = (currentPlayer + i) % room.players.length;
+
+    if (room.players[next] !== null) {
+      return next;
+    }
+  }
+
+  return currentPlayer;
+}
+
+// Send game update
+function sendGameUpdate(code, room) {
+  io.to(code).emit("gameUpdate", {
+    turn: room.turn,
+    positions: room.positions,
+    players: activePlayerCount(room)
+  });
+}
+
+io.on("connection", (socket) => {
+
+  // Create room
+  socket.on("createRoom", () => {
+    let code;
+
+    do {
+      code = Math.random()
+        .toString(36)
+        .substring(2, 8)
+        .toUpperCase();
+    } while (rooms.has(code));
+
+    const room = {
+      players: [socket.id],
+      turn: 0,
+      dice: 0,
+      positions: Array.from(
+        { length: 4 },
+        () => [-1, -1, -1, -1]
+      )
+    };
+
+    rooms.set(code, room);
+    socket.join(code);
+
+    socket.emit("roomCreated", {
+      code,
+      playerIndex: 0
+    });
+
+    io.to(code).emit("roomReady", {
+      players: activePlayerCount(room)
+    });
+  });
+
+  // Join room
+  socket.on("joinRoom", (rawCode) => {
+    const code = String(rawCode || "")
+      .trim()
+      .toUpperCase();
+if (finishedRooms.has(code)) return;
+    const room = rooms.get(code);
+
+    if (!room) {
+      socket.emit("roomError", "Room not found");
+      return;
+    }
+
+    if (activePlayerCount(room) >= 4) {
+      socket.emit("roomError", "Room is full");
+      return;
+    }
+
+    let playerIndex = room.players.findIndex(
+      player => player === null
+    );
+
+    if (playerIndex === -1) {
+      playerIndex = room.players.length;
+      room.players.push(socket.id);
+    } else {
+      room.players[playerIndex] = socket.id;
+    }
+
+    socket.join(code);
+
+    socket.emit("roomJoined", {
+      code,
+      playerIndex
+    });
+
+    io.to(code).emit("roomReady", {
+      players: activePlayerCount(room)
+    });
+
+    sendGameUpdate(code, room);
+  });
+
+  // Roll dice
+  socket.on("rollDice", (rawCode) => {
+    const code = String(rawCode || "")
+      .trim()
+      .toUpperCase();
+if (finishedRooms.has(code)) return;
+    const room = rooms.get(code);
+
+    if (!room || activePlayerCount(room) < 2) return;
+    if (room.players[room.turn] !== socket.id) return;
+    if (room.dice !== 0) return;
+
+    const player = room.turn;
+    const dice = Math.floor(Math.random() * 6) + 1;
+
+    room.dice = dice;
+
+    io.to(code).emit("diceResult", {
+      dice,
+      player
+    });
+
+    const hasLegalMove = room.positions[player].some(position => {
+      if (position === -1) return dice === 6;
+      if (position === 56) return false;
+
+      return position + dice <= 56;
+    });
+
+    if (!hasLegalMove) {
+      room.dice = 0;
+      room.turn = nextActivePlayer(room, player);
+
+      io.to(code).emit(
+        "roomError",
+        "No valid move. Turn passed!"
+      );
+
+      sendGameUpdate(code, room);
+    }
+  });
+
+  // Move token
+  socket.on("moveToken", (data) => {
+    if (!data || typeof data.code !== "string") return;
+
+    const code = data.code.trim().toUpperCase();
+if (finishedRooms.has(code)) return;
+    const room = rooms.get(code);
+
+    if (!room || activePlayerCount(room) < 2) return;
+
+    const playerIndex = room.players.indexOf(socket.id);
+
+    if (playerIndex < 0) return;
+    if (playerIndex !== room.turn) return;
+    if (room.dice < 1 || room.dice > 6) return;
+
+    const tokenIndex = Number(data.tokenIndex);
+
+    if (
+      !Number.isInteger(tokenIndex) ||
+      tokenIndex < 0 ||
+      tokenIndex > 3
+    ) return;
+
+    const currentPosition =
+      room.positions[playerIndex][tokenIndex];
+
+    if (currentPosition === -1 && room.dice !== 6) {
+      socket.emit("roomError", "You need a 6 to move out!");
+      return;
+    }
+
+    if (currentPosition === 56) {
+      socket.emit("roomError", "This token has finished!");
+      return;
+    }
+
+    const newPosition = currentPosition === -1
+      ? 0
+      : currentPosition + room.dice;
+
+    if (newPosition > 56) {
+      socket.emit("roomError", "Move not possible!");
+      return;
+    }
+
+    room.positions[playerIndex][tokenIndex] = newPosition;
+
+    let captured = false;
+
+    // Capture on main track
+    if (newPosition <= 50) {
+      const targetSquare =
+        (playerIndex * 13 + newPosition) % 52;
+
+      if (!SAFE_SQUARES.includes(targetSquare)) {
+        const opponents = [];
+
+        for (let p = 0; p < room.players.length; p++) {
+          if (p === playerIndex || !room.players[p]) continue;
+
+          for (let t = 0; t < 4; t++) {
+            const opponentPosition = room.positions[p][t];
+
+            if (
+              opponentPosition < 0 ||
+              opponentPosition > 50
+            ) continue;
+
+            const opponentSquare =
+              (p * 13 + opponentPosition) % 52;
+
+            if (opponentSquare === targetSquare) {
+              opponents.push({
+                player: p,
+                token: t
+              });
+            }
+          }
+        }
+
+        if (opponents.length === 1) {
+          const opponent = opponents[0];
+
+          room.positions[opponent.player][opponent.token] = -1;
+          captured = true;
+        }
+      }
+    }
+
+    const rolledSix = room.dice === 6;
+
+    room.dice = 0;
+
+    // Check winner
+    if (
+      room.positions[playerIndex].every(
+        position => position === 56
+      )
+    ) {
+finishedRooms.add(code);
+      io.to(code).emit("gameWon", {
+        player: playerIndex
+      });
+
+      return;
+    }
+
+    // Six or capture gives another turn
+    if (!rolledSix && !captured) {
+      room.turn = nextActivePlayer(room, playerIndex);
+    }
+
+    sendGameUpdate(code, room);
+  });
+
+  // Disconnect
+  socket.on("disconnect", () => {
+    for (const [code, room] of rooms) {
+      const playerIndex = room.players.indexOf(socket.id);
+
+      if (playerIndex === -1) continue;
+
+      room.players[playerIndex] = null;
+      room.positions[playerIndex] = [-1, -1, -1, -1];
+
+      if (activePlayerCount(room) === 0) {
+        rooms.delete(code);
+        continue;
+      }
+
+      if (room.turn === playerIndex) {
+        room.dice = 0;
+        room.turn = nextActivePlayer(room, playerIndex);
+      }
+
+      io.to(code).emit(
+        "roomError",
+        "A player disconnected. The game continues!"
+      );
+
+      sendGameUpdate(code, room);
+    }
+  });
+
+});
+
+server.listen(3000, "0.0.0.0", () => {
+  console.log("FM LUDU server running on port 3000");
+});
