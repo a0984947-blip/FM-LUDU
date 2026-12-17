@@ -887,6 +887,14 @@ if (restartBtn) {
   });
 }
 
+const playAgainBtn = document.getElementById("playAgain");
+
+if (playAgainBtn && restartBtn) {
+  playAgainBtn.addEventListener("click", () => {
+    restartBtn.click();
+  });
+}
+
 if (leaveBtn) {
   leaveBtn.addEventListener("click", () => {
     if (currentRoom) {
@@ -1056,17 +1064,14 @@ socket.on("gameWon", data => {
   }
 
   if (resultTitle) {
-    resultTitle.textContent =
-      data.player === myPlayerIndex
-        ? "🏆 YOU WON!"
-        : "GAME OVER";
+    resultTitle.textContent = "CONGRATULATIONS!";
   }
 
   if (resultMessage) {
     resultMessage.textContent =
       data.player === myPlayerIndex
-        ? "Congratulations! You won the game."
-        : playerColors[data.player] + " won the game.";
+        ? "You are the champion! You won the game."
+        : playerColors[data.player] + " player is the champion!";
   }
 });
 

@@ -31,6 +31,7 @@
     </section>
 
     <section id="gamePanel" hidden>
+      <div class="game-logo-wrap"><img src="/logo.png" class="game-logo" alt="FM LUDU"></div>
       <section class="game-board" id="board">
         <div class="home red-home">
           <h3>RED</h3>
@@ -72,7 +73,7 @@
           </div>
         </div>
 
-        <div class="center-home">👑<br>FM LUDU</div>
+        <div class="center-home" aria-hidden="true"><span class="center-trophy">🏆</span></div>
       </section>
 
       <div class="controls">
@@ -81,9 +82,15 @@
         </button>
       </div>
 
-<section id="resultPanel" hidden>
-  <h2 id="resultTitle">GAME OVER</h2>
-  <p id="resultMessage"></p>
+<section id="resultPanel" class="winner-overlay" hidden>
+  <div class="winner-card">
+    <div class="winner-confetti">✦ ✧ ✦ ✧ ✦</div>
+    <div class="winner-trophy">🏆</div>
+    <h2 id="resultTitle">CONGRATULATIONS!</h2>
+    <p id="resultMessage"></p>
+    <div class="winner-label">🏆 WINNER! 🏆</div>
+    <button id="playAgain" type="button">PLAY AGAIN</button>
+  </div>
 </section>
 
 <div class="game-topbar">
