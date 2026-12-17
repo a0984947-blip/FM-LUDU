@@ -11,18 +11,22 @@
 </head>
 <body>
   <main class="container">
-    <h1>👑 FM LUDU</h1>
-    <p class="subtitle">Play with your friends online</p>
-
-    <section class="room">
+    <section id="lobbyPanel">
+      <h1>👑 FM LUDU</h1>
+      <p class="subtitle">Play with your friends online</p>
+      <section class="room">
       <button id="create">CREATE ROOM</button>
-      <input id="roomCode" placeholder="Enter Room Code" maxlength="6">
+      <div class="room-code-box">
+        <input id="roomCode" placeholder="Enter Room Code" maxlength="6">
+        <button id="copyRoom" type="button" title="Copy Room Code">COPY</button>
+      </div>
       <button id="join">JOIN ROOM</button>
       <p id="status">Waiting for players...</p>
       <p id="connectionStatus">Connecting...</p>
+      </section>
     </section>
 
-    <section id="gamePanel">
+    <section id="gamePanel" hidden>
       <section class="game-board" id="board">
         <div class="home red-home">
           <h3>RED</h3>

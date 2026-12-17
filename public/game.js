@@ -5,11 +5,36 @@ const socket = io();
 const createBtn = document.getElementById("create");
 const joinBtn = document.getElementById("join");
 const roomInput = document.getElementById("roomCode");
+const copyRoomBtn = document.getElementById("copyRoom");
+
+if (copyRoomBtn) {
+  copyRoomBtn.addEventListener("click", async () => {
+    const code = roomInput.value.trim();
+    if (!code) {
+      statusText.textContent = "No room code to copy!";
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(code);
+      statusText.textContent = "Room code copied!";
+      copyRoomBtn.textContent = "COPIED!";
+      setTimeout(() => {
+        copyRoomBtn.textContent = "COPY";
+      }, 1500);
+    } catch (error) {
+      statusText.textContent = "Copy failed. Please copy manually.";
+    }
+  });
+}
+
 const statusText = document.getElementById("status");
 const connectionStatus = document.getElementById("connectionStatus");
 const rollBtn = document.getElementById("roll");
 const diceText = document.getElementById("dice");
 const board = document.getElementById("board");
+const gamePanel = document.getElementById("gamePanel");
+const lobbyPanel = document.getElementById("lobbyPanel");
 
 const resultPanel = document.getElementById("resultPanel");
 const resultTitle = document.getElementById("resultTitle");
@@ -782,6 +807,8 @@ if (leaveBtn) {
     cleanupVoice();
 
     currentRoom = "";
+    if (gamePanel) gamePanel.hidden = true;
+      if (lobbyPanel) lobbyPanel.hidden = false;
     myPlayerIndex = -1;
     myTurn = false;
     playerCount = 0;
@@ -820,6 +847,8 @@ socket.on("disconnect", () => {
 
 socket.on("roomCreated", data => {
   currentRoom = data.code;
+  if (gamePanel) gamePanel.hidden = false;
+  if (lobbyPanel) lobbyPanel.hidden = true;
   myPlayerIndex = data.playerIndex;
   playerCount = 1;
 
@@ -835,6 +864,8 @@ socket.on("roomCreated", data => {
 
 socket.on("roomJoined", data => {
   currentRoom = data.code;
+  if (gamePanel) gamePanel.hidden = false;
+  if (lobbyPanel) lobbyPanel.hidden = true;
   myPlayerIndex = data.playerIndex;
 
   if (micToggle) micToggle.disabled = false;

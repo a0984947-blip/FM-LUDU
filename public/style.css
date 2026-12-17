@@ -299,3 +299,30 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
   font-weight: bold;
   cursor: pointer;
 }
+
+/* Room code and copy button */
+.room-code-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 12px 0;
+}
+
+.room-code-box input {
+  flex: 1;
+  min-width: 0;
+}
+
+#copyRoom {
+  width: auto;
+  min-width: 76px;
+  padding: 12px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #247bff, #1645b8);
+  color: white;
+  border: 1px solid #69a7ff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px #145bff55;
+}
