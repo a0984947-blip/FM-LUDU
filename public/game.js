@@ -948,14 +948,25 @@ socket.on("gameUpdate", data => {
 });
 
 socket.on("diceResult", async data => {
-  const diceFaces = [
-    "", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"
-  ];
+  const cubeFaces = [1, 2, 3, 4, 5, 6].map((value, index) => {
+    const pips = Array.from({length: 9}, (_, i) =>
+      [0, 1, 2, 3, 4, 5, 6, 7, 8].includes(i) &&
+      ({
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      }[value].includes(i))
+        ? '<i class="pip"></i>' : '<i></i>'
+    ).join("");
+    return '<span class="cube-face cube-face-' + value + '">' + pips + '</span>';
+  }).join("");
 
   diceText.innerHTML =
-    '<span class="dice-face">' + diceFaces[data.dice] +
-    '</span><span class="dice-point">' + data.dice +
-    '</span><small class="dice-label">DICE</small>';
+    '<span class="dice-cube" data-value="' + data.dice + '">' +
+    cubeFaces + '</span>';
 
   if (data.player === myPlayerIndex) {
     await updateQueue;
