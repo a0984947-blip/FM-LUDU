@@ -650,9 +650,8 @@ function disableMicrophone() {
   micEnabled = false;
 
   if (localStream) {
-    localStream.getAudioTracks().forEach(track => {
-      track.enabled = false;
-    });
+    localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
   }
 
   if (micToggle) {
@@ -759,6 +758,12 @@ rollBtn.addEventListener("click", () => {
 if (micToggle) {
   micToggle.addEventListener("click", toggleMicrophone);
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && micEnabled) {
+    disableMicrophone();
+  }
+});
 
 if (restartBtn) {
   restartBtn.addEventListener("click", () => {
