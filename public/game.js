@@ -28,6 +28,26 @@ if (copyRoomBtn) {
   });
 }
 
+
+const pasteRoomBtn = document.getElementById("pasteRoom");
+if (pasteRoomBtn) {
+  pasteRoomBtn.addEventListener("click", async () => {
+    try {
+      const code = await navigator.clipboard.readText();
+      if (!code.trim()) {
+        statusText.textContent = "Clipboard is empty!";
+        return;
+      }
+      roomInput.value = code.trim().toUpperCase().slice(0, 6);
+      roomInput.dispatchEvent(new Event("input", { bubbles: true }));
+      roomInput.dispatchEvent(new Event("change", { bubbles: true }));
+      statusText.textContent = "Room code pasted!";
+    } catch (error) {
+      statusText.textContent = "Paste unavailable. Please paste manually.";
+    }
+  });
+}
+
 const statusText = document.getElementById("status");
 const connectionStatus = document.getElementById("connectionStatus");
 const rollBtn = document.getElementById("roll");
