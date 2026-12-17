@@ -12,14 +12,16 @@
 <body>
   <main class="container">
     <section id="lobbyPanel">
-      <h1>👑 FM LUDU</h1>
+      <div class="logo-wrap"><img src="/logo.png" class="main-logo" alt="FM LUDU"></div>
       <p class="subtitle">Play with your friends online</p>
       <section class="room">
       <button id="create">CREATE ROOM</button>
       <div class="room-code-box">
-        <input id="roomCode" placeholder="Enter Room Code" maxlength="6">
+        <div class="room-input-wrap">
+          <input id="roomCode" placeholder="ENTER ROOM CODE" maxlength="6">
+          <button id="pasteRoom" type="button" title="Paste Room Code">📋</button>
+        </div>
         <button id="copyRoom" type="button" title="Copy Room Code">COPY</button>
-        <button id="pasteRoom" type="button" title="Paste Room Code">PASTE</button>
       </div>
 <button id="enterRoom" type="button" disabled>ENTER ROOM</button>
       <button id="join">JOIN ROOM</button>

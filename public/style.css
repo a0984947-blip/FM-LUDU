@@ -930,3 +930,310 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
   from { filter: brightness(1); }
   to { filter: brightness(1.28); }
 }
+
+/* FM LUDU NEON COSMIC LOBBY */
+#lobbyPanel {
+  min-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px;
+}
+
+.logo-wrap {
+  width: 100%;
+  max-width: 370px;
+  margin: 0 auto 12px;
+  text-align: center;
+}
+
+.main-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 230px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 16px rgba(91, 80, 255, .65));
+}
+
+#lobbyPanel .subtitle {
+  color: #d9d4ff;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px #795cff;
+}
+
+#lobbyPanel .room {
+  width: 100%;
+  max-width: 390px;
+  padding: 22px 17px;
+  border: 1px solid #7665ff;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(35, 27, 91, .94), rgba(7, 20, 57, .97));
+  box-shadow: 0 0 18px rgba(92, 74, 255, .45),
+              inset 0 0 20px rgba(89, 70, 255, .12);
+}
+
+#lobbyPanel .room > button {
+  width: 100%;
+  min-height: 49px;
+  margin: 9px 0;
+  border: 1px solid #a99cff;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #754cff, #168de8);
+  color: white;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  box-shadow: 0 0 13px rgba(91, 105, 255, .45);
+}
+
+#lobbyPanel .room > button:active {
+  transform: scale(.97);
+}
+
+.room-code-box {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin: 12px 0;
+}
+
+.room-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.room-input-wrap input {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 46px 12px 12px;
+  border: 1px solid #8f83ff;
+  border-radius: 12px;
+  background: #080f2c;
+  color: white;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.room-input-wrap input::placeholder {
+  color: #aaa2d9;
+  letter-spacing: 1px;
+}
+
+#pasteRoom {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #8274ff;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #754cff, #087fd1);
+  color: white;
+  font-size: 17px;
+}
+
+#pasteRoom:active {
+  transform: translateY(-50%) scale(.93);
+}
+
+#copyRoom {
+  flex: 0 0 auto;
+  width: auto !important;
+  min-height: 42px !important;
+  padding: 9px 12px !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+}
+
+#enterRoom:disabled {
+  opacity: .45;
+  box-shadow: none;
+}
+
+#lobbyPanel #status,
+#lobbyPanel #connectionStatus {
+  color: #d8d2ff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  #lobbyPanel {
+    padding: 12px 5px;
+  }
+
+  .main-logo {
+    max-height: 195px;
+  }
+
+  #lobbyPanel .room {
+    padding: 17px 12px;
+  }
+}
+
+/* COMPACT CLEAN LOBBY */
+#lobbyPanel {
+  min-height: 100vh;
+  padding: 12px 10px;
+  gap: 5px;
+  background: transparent;
+}
+
+.logo-wrap {
+  width: 100%;
+  max-width: 245px;
+  margin: 0 auto 2px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.main-logo {
+  width: 100%;
+  max-height: 135px;
+  object-fit: contain;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 0 9px rgba(91, 80, 255, .4));
+}
+
+#lobbyPanel .room {
+  max-width: 320px;
+  padding: 13px 12px;
+  border-radius: 16px;
+}
+
+#lobbyPanel .room > button {
+  min-height: 40px;
+  margin: 5px 0;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.room-code-box {
+  margin: 8px 0;
+}
+
+.room-input-wrap input {
+  min-height: 40px;
+  font-size: 12px;
+}
+
+#lobbyPanel .subtitle {
+  margin: 2px 0 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .main-logo {
+    max-height: 125px;
+  }
+
+  #lobbyPanel .room {
+    padding: 12px 10px;
+  }
+}
+
+/* FINAL COMPACT FM LUDU LOBBY */
+body {
+  min-height: 100dvh;
+  padding: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% 25%, #34206d 0%, #111b48 48%, #050d25 100%);
+}
+
+.container {
+  max-width: 100%;
+  min-height: 100dvh;
+  padding: 8px 10px;
+  margin: 0 auto;
+}
+
+#lobbyPanel {
+  min-height: 100dvh;
+  height: 100dvh;
+  justify-content: center;
+  transform: translateY(-3vh);
+  gap: 3px;
+  padding: 5px 8px;
+  overflow: hidden;
+}
+
+.logo-wrap {
+  width: 100%;
+  max-width: 245px;
+  margin: 0 auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.main-logo {
+  display: block;
+  width: 100%;
+  max-height: 125px;
+  object-fit: contain;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 57%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, #000 57%, transparent 100%);
+  filter: drop-shadow(0 0 10px rgba(112, 91, 255, .35));
+}
+
+#lobbyPanel .subtitle {
+  margin: 0 0 5px;
+  font-size: 12px;
+}
+
+#lobbyPanel .room {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 14px;
+}
+
+#lobbyPanel .room > button {
+  width: 90%;
+  min-height: 37px;
+  margin: 4px auto;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.room-code-box {
+  margin: 5px 0;
+}
+
+.room-input-wrap input {
+  min-height: 37px;
+  font-size: 12px;
+}
+
+#lobbyPanel #status,
+#lobbyPanel #connectionStatus {
+  margin: 4px 0;
+  font-size: 11px;
+}
+
+@media (max-height: 650px) {
+  .main-logo { max-height: 95px; }
+  #lobbyPanel { transform: translateY(-1vh); }
+  #lobbyPanel .room { padding: 7px; }
+  #lobbyPanel .room > button { min-height: 33px; margin: 3px auto; }
+}
