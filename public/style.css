@@ -613,3 +613,103 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
     font-size: 48px;
   }
 }
+
+/* PLAYER COLOR DICE FRAME */
+.dice-frame {
+  width: 100px;
+  height: 100px;
+  padding: 10px !important;
+  margin: 8px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #13213b !important;
+  border: 5px solid var(--turn-color, #ffd700) !important;
+  border-radius: 20px;
+  box-shadow: 0 0 16px var(--turn-color, #ffd700);
+  cursor: pointer;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.dice-frame:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.dice-frame #dice {
+  min-height: 0;
+  margin: 0;
+  gap: 0;
+}
+
+.dice-frame .dice-label,
+.dice-frame .dice-point {
+  display: none;
+}
+
+.dice-frame .dice-face {
+  width: 65px;
+  height: 65px;
+  color: #111 !important;
+  background: linear-gradient(145deg, #fff, #e5e7eb) !important;
+}
+
+@media (max-width: 600px) {
+  .dice-frame {
+    width: 88px;
+    height: 88px;
+    border-width: 4px !important;
+  }
+}
+
+/* ENHANCED 3D DICE ROLL */
+.dice-frame:active:not(:disabled) {
+  transform: scale(.94);
+}
+
+#dice.rolling .dice-face {
+  animation: realisticDiceRoll .75s cubic-bezier(.2,.8,.3,1);
+  backface-visibility: hidden;
+}
+
+@keyframes realisticDiceRoll {
+  0% {
+    transform: perspective(300px) rotateX(0) rotateY(0) scale(1);
+  }
+  25% {
+    transform: perspective(300px) rotateX(180deg) rotateY(120deg) scale(1.2);
+  }
+  50% {
+    transform: perspective(300px) rotateX(360deg) rotateY(240deg) scale(1.15);
+  }
+  75% {
+    transform: perspective(300px) rotateX(520deg) rotateY(330deg) scale(1.08);
+  }
+  100% {
+    transform: perspective(300px) rotateX(720deg) rotateY(360deg) scale(1);
+  }
+}
+
+/* PREMIUM SELECTABLE TOKEN GLOW */
+.track-piece.token-selectable {
+  animation: tokenGlow 0.7s ease-in-out infinite alternate !important;
+  filter:
+    drop-shadow(0 0 4px #ffffff)
+    drop-shadow(0 0 9px #ffd700)
+    drop-shadow(0 0 14px #ffffff) !important;
+  cursor: pointer;
+  z-index: 30 !important;
+}
+
+@keyframes tokenGlow {
+  from {
+    transform: scale(1);
+    filter: drop-shadow(0 0 5px #ffd700);
+  }
+  to {
+    transform: scale(1.35);
+    filter:
+      drop-shadow(0 0 9px #ffffff)
+      drop-shadow(0 0 16px #ffd700);
+  }
+}

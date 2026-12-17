@@ -142,6 +142,15 @@ function updateRollButton() {
     currentDice === 0 &&
     !animationBusy
   );
+
+  const activePlayer = myTurn
+    ? myPlayerIndex
+    : window.activeTurnPlayer;
+
+  if (activePlayer >= 0 && activePlayer <= 3) {
+    const frameColors = ["#ed4545", "#36b879", "#4389ed", "#f3c744"];
+    rollBtn.style.setProperty("--turn-color", frameColors[activePlayer]);
+  }
 }
 
 function makeTrack() {
@@ -411,6 +420,8 @@ function renderTokens() {
 }
 
 function showTurn(turn) {
+  window.activeTurnPlayer = turn;
+  updateRollButton();
   const color = playerColors[turn];
 
   if (turn === myPlayerIndex) {
@@ -518,6 +529,7 @@ async function animateGameUpdate(data) {
   animationBusy = false;
 
   playerCount = data.players ?? playerCount;
+  window.activeTurnPlayer = data.turn;
   myTurn = data.turn === myPlayerIndex;
 
   currentDice = 0;
