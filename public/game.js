@@ -1049,6 +1049,28 @@ socket.on("gameWon", data => {
   }
 });
 
+socket.on("restartVoteRequest", data => {
+  if (data.proposer === socket.id) {
+    statusText.textContent = "Restart vote sent. Waiting for other players...";
+    return;
+  }
+
+  const accept = window.confirm("A player wants to restart the game. Do you agree?");
+  socket.emit("restartVoteResponse", {
+    code: currentRoom,
+    accept
+  });
+});
+
+socket.on("restartVoteUpdate", data => {
+  statusText.textContent =
+    "Restart votes: " + data.votes + "/" + data.total;
+});
+
+socket.on("restartVoteCancelled", message => {
+  statusText.textContent = message || "Restart vote cancelled.";
+});
+
 socket.on("gameRestarted", data => {
   positions = data.positions.map(row => [...row]);
 

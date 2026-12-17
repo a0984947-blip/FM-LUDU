@@ -57,6 +57,7 @@ io.on("connection", socket => {
       dice: 0,
       finished: false,
       winner: null,
+      restartVote: null,
       positions: Array.from({ length: 4 }, () => [-1, -1, -1, -1])
     };
 
@@ -263,20 +264,80 @@ socket.emit("voice-existing-peers", {
     const room = rooms.get(code);
 
     if (!room) return;
-
-    if (room.host !== socket.id) {
-      socket.emit("roomError", "Only the host can restart!");
+    if (!room.players.includes(socket.id)) return;
+    if (room.restartVote) {
+      socket.emit("roomError", "Restart vote is already active!");
       return;
     }
 
-    resetRoom(room);
+    const voters = room.players.filter(Boolean);
+    const votes = { [socket.id]: true };
 
-    io.to(code).emit("gameRestarted", {
-      turn: 0,
-      positions: room.positions
+    room.restartVote = {
+      voters,
+      votes,
+      proposer: socket.id,
+      timer: setTimeout(() => {
+        if (!room.restartVote || room.restartVote.votes !== votes) return;
+        room.restartVote = null;
+        io.to(code).emit("restartVoteCancelled", "Restart vote timed out.");
+      }, 30000)
+    };
+
+    io.to(code).emit("restartVoteRequest", {
+      proposer: socket.id,
+      votes: 1,
+      total: voters.length
     });
 
-    sendGameUpdate(code, room);
+    if (voters.every(id => votes[id] === true)) {
+      clearTimeout(room.restartVote.timer);
+      room.restartVote = null;
+      resetRoom(room);
+      io.to(code).emit("gameRestarted", {
+        turn: 0,
+        positions: room.positions
+      });
+      sendGameUpdate(code, room);
+    }
+  });
+
+  socket.on("restartVoteResponse", data => {
+    if (!data || typeof data !== "object") return;
+
+    const code = String(data.code || "").trim().toUpperCase();
+    const room = rooms.get(code);
+    if (!room || !room.restartVote) return;
+
+    const vote = room.restartVote;
+    if (!vote.voters.includes(socket.id)) return;
+    if (vote.votes[socket.id] !== undefined) return;
+
+    if (data.accept !== true) {
+      clearTimeout(vote.timer);
+      room.restartVote = null;
+      io.to(code).emit("restartVoteCancelled", "A player rejected the restart.");
+      return;
+    }
+
+    vote.votes[socket.id] = true;
+    const approved = vote.voters.filter(id => vote.votes[id] === true).length;
+
+    io.to(code).emit("restartVoteUpdate", {
+      votes: approved,
+      total: vote.voters.length
+    });
+
+    if (approved === vote.voters.length) {
+      clearTimeout(vote.timer);
+      room.restartVote = null;
+      resetRoom(room);
+      io.to(code).emit("gameRestarted", {
+        turn: 0,
+        positions: room.positions
+      });
+      sendGameUpdate(code, room);
+    }
   });
 
   socket.on("leaveRoom", rawCode => {
