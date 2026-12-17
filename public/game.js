@@ -453,6 +453,26 @@ function showTurn(turn) {
   }
 }
 
+function setTurnHighlight(player) {
+  const colors = ["#ff4545", "#35e879", "#4295ff", "#ffe34a"];
+  const homes = document.querySelectorAll(".game-board .home");
+  const dice = document.getElementById("roll");
+
+  homes.forEach(home => home.classList.remove("turn-active"));
+  if (dice) {
+    dice.classList.remove("dice-turn-active");
+    dice.style.removeProperty("--turn-color");
+  }
+
+  if (!Number.isInteger(player) || player < 0 || player > 3) return;
+  if (homes[player]) homes[player].classList.add("turn-active");
+
+  if (dice) {
+    dice.style.setProperty("--turn-color", colors[player]);
+    dice.classList.add("dice-turn-active");
+  }
+}
+
 async function animateGameUpdate(data) {
   if (!data.positions) return;
 
@@ -550,6 +570,7 @@ async function animateGameUpdate(data) {
 
   playerCount = data.players ?? playerCount;
   window.activeTurnPlayer = data.turn;
+  setTurnHighlight(data.turn);
   myTurn = data.turn === myPlayerIndex;
 
   currentDice = 0;
@@ -1100,6 +1121,8 @@ socket.on("gameRestarted", data => {
   currentDice = 0;
   selectableTokens = [];
   myTurn = data.turn === myPlayerIndex;
+  window.activeTurnPlayer = data.turn;
+  setTurnHighlight(data.turn);
 
   if (resultPanel) resultPanel.hidden = true;
 

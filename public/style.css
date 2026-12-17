@@ -901,3 +901,32 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
 #restartReject {
   background: #bd3434;
 }
+
+/* ACTIVE PLAYER HOME AND DICE TURN GLOW */
+.game-board .home {
+  transition: box-shadow .3s ease, filter .3s ease;
+}
+.game-board .home.turn-active {
+  position: relative;
+  z-index: 2;
+  filter: brightness(1.12);
+  box-shadow: inset 0 0 0 4px var(--home-turn-color, #fff),
+              0 0 18px 5px var(--home-turn-color, #fff);
+}
+.game-board .red-home.turn-active { --home-turn-color: #ff4545; }
+.game-board .green-home.turn-active { --home-turn-color: #35e879; }
+.game-board .blue-home.turn-active { --home-turn-color: #4295ff; }
+.game-board .yellow-home.turn-active { --home-turn-color: #ffe34a; }
+
+.dice-frame.dice-turn-active {
+  opacity: 1;
+  border-color: var(--turn-color) !important;
+  box-shadow: 0 0 12px 4px var(--turn-color),
+              0 0 28px 10px var(--turn-color),
+              inset 0 0 12px rgba(255,255,255,.22);
+  animation: diceTurnGlow 1.5s ease-in-out infinite alternate;
+}
+@keyframes diceTurnGlow {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.28); }
+}
