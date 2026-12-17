@@ -988,9 +988,16 @@ if (restartBtn) {
 
 const playAgainBtn = document.getElementById("playAgain");
 
-if (playAgainBtn && restartBtn) {
+if (playAgainBtn) {
   playAgainBtn.addEventListener("click", () => {
-    restartBtn.click();
+    if (!currentRoom) {
+      statusText.textContent = "Room connection missing. Please rejoin.";
+      return;
+    }
+
+    playAgainBtn.disabled = true;
+    playAgainBtn.textContent = "WAITING FOR PLAYERS...";
+    socket.emit("restartGame", currentRoom);
   });
 }
 
@@ -1219,9 +1226,19 @@ socket.on("restartVoteUpdate", data => {
 
 socket.on("restartVoteCancelled", message => {
   statusText.textContent = message || "Restart vote cancelled.";
+
+  if (playAgainBtn) {
+    playAgainBtn.disabled = false;
+    playAgainBtn.textContent = "PLAY AGAIN";
+  }
 });
 
 socket.on("gameRestarted", data => {
+  if (playAgainBtn) {
+    playAgainBtn.disabled = false;
+    playAgainBtn.textContent = "PLAY AGAIN";
+  }
+
   positions = data.positions.map(row => [...row]);
 
   currentDice = 0;

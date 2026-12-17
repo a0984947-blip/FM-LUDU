@@ -842,16 +842,18 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
 }
 
 .restart-confirm {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
   width: 230px;
   padding: 12px;
   background: #10294b;
   border: 2px solid #55baff;
   border-radius: 12px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-  z-index: 9999;
+  z-index: 10001;
   text-align: center;
 }
 
