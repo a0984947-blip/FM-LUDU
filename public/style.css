@@ -1491,3 +1491,65 @@ body {
   position: relative;
   z-index: 5;
 }
+
+/* Offline game menu */
+.offline-setup {
+  width: 100%;
+  margin-top: 18px;
+  text-align: center;
+}
+
+#offlineStart,
+.offline-player-btn {
+  width: 100%;
+  max-width: 320px;
+  padding: 14px;
+  margin: 6px auto;
+  border: 1px solid #54d9ff;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #173d78, #087eaa);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 0 14px #20bfff55;
+}
+
+#offlineOptions {
+  margin-top: 14px;
+}
+
+#offlineOptions p {
+  color: #fff;
+  font-weight: bold;
+}
+
+/* Four player offline dice */
+.home {
+  position: relative;
+}
+
+.home-dice {
+  position: absolute;
+  z-index: 20;
+  right: 5px;
+  bottom: 5px;
+  width: 38px;
+  height: 38px;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: #173d78;
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+  box-shadow: 0 0 10px #20bfff88;
+}
+
+.home-dice:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.home-dice[hidden] {
+  display: none;
+}
