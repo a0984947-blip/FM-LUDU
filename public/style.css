@@ -847,3 +847,57 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
 #pasteRoom:active {
   transform: scale(.95);
 }
+
+/* Restart confirmation below three-dot menu */
+.game-menu-wrap {
+  position: relative;
+}
+
+.restart-confirm {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 230px;
+  padding: 12px;
+  background: #10294b;
+  border: 2px solid #55baff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  z-index: 9999;
+  text-align: center;
+}
+
+.restart-confirm[hidden] {
+  display: none !important;
+}
+
+.restart-confirm p {
+  margin: 0 0 10px;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.restart-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.restart-confirm-actions button {
+  flex: 1;
+  padding: 9px 5px;
+  border: 0;
+  border-radius: 7px;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#restartAccept {
+  background: #168b50;
+}
+
+#restartReject {
+  background: #bd3434;
+}

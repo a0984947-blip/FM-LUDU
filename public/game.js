@@ -1055,12 +1055,35 @@ socket.on("restartVoteRequest", data => {
     return;
   }
 
-  const accept = window.confirm("A player wants to restart the game. Do you agree?");
+  const confirmBox = document.getElementById("restartConfirm");
+  const confirmText = document.getElementById("restartConfirmText");
+
+  if (confirmText) confirmText.textContent = "A player wants to restart. Do you agree?";
+  if (confirmBox) confirmBox.hidden = false;
+});
+
+function sendRestartVote(accept) {
+  if (!currentRoom) return;
+
   socket.emit("restartVoteResponse", {
     code: currentRoom,
     accept
   });
-});
+
+  const confirmBox = document.getElementById("restartConfirm");
+  if (confirmBox) confirmBox.hidden = true;
+}
+
+const restartAcceptBtn = document.getElementById("restartAccept");
+const restartRejectBtn = document.getElementById("restartReject");
+
+if (restartAcceptBtn) {
+  restartAcceptBtn.addEventListener("click", () => sendRestartVote(true));
+}
+
+if (restartRejectBtn) {
+  restartRejectBtn.addEventListener("click", () => sendRestartVote(false));
+}
 
 socket.on("restartVoteUpdate", data => {
   statusText.textContent =
