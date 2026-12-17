@@ -488,3 +488,128 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
     order: 3;
   }
 }
+
+/* CENTERED MOBILE LUDO BOARD */
+@media (max-width: 600px) {
+  #gamePanel {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .game-topbar {
+    order: 0;
+    width: 100%;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .game-board {
+    order: 1;
+    width: min(calc(100vw - 16px), calc(100svh - 150px));
+    max-width: none;
+    aspect-ratio: 1 / 1;
+    margin: auto;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    order: 2;
+    flex-shrink: 0;
+  }
+}
+
+/* CENTERED MOBILE LUDO BOARD */
+@media (max-width: 600px) {
+  #gamePanel {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .game-topbar {
+    order: 0;
+    width: 100%;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .game-board {
+    order: 1;
+    width: min(calc(100vw - 16px), calc(100svh - 150px));
+    max-width: none;
+    aspect-ratio: 1 / 1;
+    margin: auto;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    order: 2;
+    flex-shrink: 0;
+  }
+}
+
+/* REALISTIC 3D LUDO DICE */
+#dice {
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: white;
+}
+
+.dice-face {
+  width: 68px;
+  height: 68px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #ffffff, #d8dce5);
+  color: #111827;
+  border: 1px solid #ffffff;
+  border-radius: 13px;
+  font-size: 53px;
+  line-height: 1;
+  box-shadow:
+    0 7px 0 #aeb5c2,
+    0 10px 0 #858e9e,
+    0 15px 22px #0009,
+    inset 3px 3px 7px #ffffff;
+  text-shadow: 0 1px 1px #5555;
+  transform: perspective(250px) rotateX(8deg) rotateY(-8deg);
+}
+
+.dice-point {
+  display: none;
+}
+
+.dice-label {
+  color: #ffd76a;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+#dice.rolling .dice-face {
+  animation: realisticDiceRoll .65s ease-in-out;
+}
+
+@keyframes realisticDiceRoll {
+  0% { transform: perspective(250px) rotateX(8deg) rotateY(-8deg) scale(1); }
+  30% { transform: perspective(250px) rotateX(180deg) rotateY(120deg) scale(1.2); }
+  65% { transform: perspective(250px) rotateX(360deg) rotateY(260deg) scale(1.1); }
+  100% { transform: perspective(250px) rotateX(368deg) rotateY(352deg) scale(1); }
+}
+
+@media (max-width: 600px) {
+  .dice-face {
+    width: 62px;
+    height: 62px;
+    font-size: 48px;
+  }
+}
