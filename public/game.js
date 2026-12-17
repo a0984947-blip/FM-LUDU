@@ -6,7 +6,7 @@ const createBtn = document.getElementById("create");
 const joinBtn = document.getElementById("join");
 const roomInput = document.getElementById("roomCode");
 const copyRoomBtn = document.getElementById("copyRoom");
-
+const enterRoomBtn = document.getElementById("enterRoom");
 if (copyRoomBtn) {
   copyRoomBtn.addEventListener("click", async () => {
     const code = roomInput.value.trim();
@@ -35,6 +35,17 @@ const diceText = document.getElementById("dice");
 const board = document.getElementById("board");
 const gamePanel = document.getElementById("gamePanel");
 const lobbyPanel = document.getElementById("lobbyPanel");
+if (enterRoomBtn) {
+  enterRoomBtn.addEventListener("click", () => {
+    if (!currentRoom) return;
+
+    if (gamePanel) gamePanel.hidden = false;
+    if (lobbyPanel) lobbyPanel.hidden = true;
+
+    socket.emit("voice-ready", currentRoom);
+    updateRollButton();
+  });
+}
 
 const resultPanel = document.getElementById("resultPanel");
 const resultTitle = document.getElementById("resultTitle");
@@ -847,12 +858,11 @@ socket.on("disconnect", () => {
 
 socket.on("roomCreated", data => {
   currentRoom = data.code;
-  if (gamePanel) gamePanel.hidden = false;
-  if (lobbyPanel) lobbyPanel.hidden = true;
   myPlayerIndex = data.playerIndex;
   playerCount = 1;
 
   roomInput.value = data.code;
+if (enterRoomBtn) enterRoomBtn.disabled = false;
 
   if (micToggle) micToggle.disabled = false;
 
