@@ -56,6 +56,31 @@ const leaveBtn = document.getElementById("leaveRoom");
 const micToggle = document.getElementById("micToggle");
 const voiceStatus = document.getElementById("voiceStatus");
 
+const menuToggle = document.getElementById("menuToggle");
+const gameMenu = document.getElementById("gameMenu");
+
+if (menuToggle && gameMenu) {
+  menuToggle.addEventListener("click", () => {
+    const isOpening = gameMenu.hidden;
+    gameMenu.hidden = !isOpening;
+    menuToggle.setAttribute("aria-expanded", String(isOpening));
+  });
+
+  gameMenu.addEventListener("click", event => {
+    if (event.target.closest("button")) {
+      gameMenu.hidden = true;
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".game-menu-wrap")) {
+      gameMenu.hidden = true;
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
 // Game state
 let currentRoom = "";
 let myPlayerIndex = -1;

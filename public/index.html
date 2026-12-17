@@ -82,15 +82,20 @@
   <p id="resultMessage"></p>
 </section>
 
-<button id="restart" type="button">RESTART GAME 🔄</button>
+<div class="game-topbar">
+        <section class="voice-panel">
+          <button id="micToggle" disabled>MIC OFF</button>
+          <p id="voiceStatus">Microphone is off</p>
+        </section>
 
-      <section class="voice-panel">
-        <h3>🎙️ Voice Chat</h3>
-        <button id="micToggle" disabled>MIC OFF</button>
-        <p id="voiceStatus">Microphone is off</p>
-      </section>
-
-      <button id="leaveRoom">LEAVE ROOM</button>
+        <div class="game-menu-wrap">
+          <button id="menuToggle" type="button" aria-expanded="false" aria-controls="gameMenu">⋮</button>
+          <div id="gameMenu" class="game-menu" hidden>
+            <button id="restart" type="button">RESTART GAME 🔄</button>
+            <button id="leaveRoom" type="button">LEAVE ROOM</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
