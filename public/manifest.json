@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "FM LUDU",
+  "short_name": "FM LUDU",
+  "description": "Play online Ludo with your friends.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06152f",
+  "theme_color": "#173d78",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
