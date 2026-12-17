@@ -1,6 +1,53 @@
 
 const socket = io();
 
+const gameAudio = {
+  context: null,
+
+  unlock() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!this.context) this.context = new AudioContext();
+    if (this.context.state === "suspended") this.context.resume();
+  },
+
+  tone(frequency, duration, type = "sine", volume = 0.08, delay = 0) {
+    this.unlock();
+    if (!this.context) return;
+    const ctx = this.context;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const start = ctx.currentTime + delay;
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(volume, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration);
+  },
+
+  play(name) {
+    if (name === "roll") {
+      [220, 330, 440].forEach((f, i) => this.tone(f, 0.12, "triangle", 0.045, i * 0.07));
+    } else if (name === "move") {
+      this.tone(520, 0.07, "sine", 0.035);
+    } else if (name === "capture") {
+      this.tone(180, 0.16, "sawtooth", 0.07);
+      this.tone(110, 0.22, "triangle", 0.06, 0.13);
+    } else if (name === "six") {
+      [523, 659, 784].forEach((f, i) => this.tone(f, 0.16, "sine", 0.06, i * 0.11));
+    } else if (name === "fear") {
+      this.tone(260, 0.12, "triangle", 0.045);
+      this.tone(190, 0.16, "triangle", 0.045, 0.12);
+    } else if (name === "win") {
+      [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.3, "triangle", 0.07, i * 0.16));
+    }
+  }
+};
+
+
 // DOM elements
 const createBtn = document.getElementById("create");
 const joinBtn = document.getElementById("join");
@@ -309,8 +356,35 @@ function getTokenPoint(player, position) {
   return homeLanes[player][position - 51];
 }
 
+function isOpponentNearby(player, tokenPosition) {
+  if (tokenPosition < 0 || tokenPosition > 50) return false;
+
+  const myTrackPosition = (player * 13 + tokenPosition) % 52;
+
+  for (let opponent = 0; opponent < 4; opponent++) {
+    if (opponent === player) continue;
+
+    for (const enemyPosition of positions[opponent]) {
+      if (enemyPosition < 0 || enemyPosition > 50) continue;
+
+      const enemyTrackPosition =
+        (opponent * 13 + enemyPosition) % 52;
+
+      const difference =
+        Math.abs(myTrackPosition - enemyTrackPosition);
+
+      const distance = Math.min(difference, 52 - difference);
+
+      if (distance <= 2) return true;
+    }
+  }
+
+  return false;
+}
+
 function renderTokens() {
   const previousPositions = new Map();
+  const previouslyScared = new Set();
 
   document.querySelectorAll(".track-piece").forEach(el => {
     const id = el.dataset.tokenId;
@@ -320,6 +394,10 @@ function renderTokens() {
         id,
         el.getBoundingClientRect()
       );
+
+      if (el.querySelector(".mascot-scared")) {
+        previouslyScared.add(id);
+      }
     }
 
     el.remove();
@@ -396,7 +474,22 @@ function renderTokens() {
       }
 
       piece.dataset.tokenId = player + "-" + token;
-      piece.textContent = colors[player];
+
+      const mascot = document.createElement("img");
+      mascot.className = "token-mascot";
+      const mascotNames = ["red", "green", "blue", "yellow"];
+      const scared = isOpponentNearby(player, positions[player][token]);
+      mascot.src = "/" + mascotNames[player] +
+        (scared ? "-scared.png" : ".png");
+      if (scared) mascot.classList.add("mascot-scared");
+      if (
+        scared &&
+        !previouslyScared.has(player + "-" + token)
+      ) {
+        gameAudio.play("fear");
+      }
+      mascot.alt = colors[player] + " mascot";
+      piece.appendChild(mascot);
 
       piece.style.position = "absolute";
       piece.style.width = "50%";
@@ -534,6 +627,7 @@ async function animateGameUpdate(data) {
     }
 
     for (const step of steps) {
+      gameAudio.play("move");
       positions[player][token] = step;
       renderTokens();
       await wait(145);
@@ -542,6 +636,10 @@ async function animateGameUpdate(data) {
 
   positions = newPositions.map(row => [...row]);
   renderTokens();
+
+  if (capturedTokens.length > 0) {
+    gameAudio.play("capture");
+  }
 
   for (const captured of capturedTokens) {
     const homeSelector = [
@@ -860,6 +958,7 @@ rollBtn.addEventListener("click", () => {
     animationBusy
   ) return;
 
+  gameAudio.play("roll");
   rollBtn.disabled = true;
 
   diceText.classList.remove("rolling");
@@ -997,6 +1096,7 @@ socket.on("gameUpdate", data => {
 });
 
 socket.on("diceResult", async data => {
+  if (data.dice === 6) gameAudio.play("six");
   const cubeFaces = [1, 2, 3, 4, 5, 6].map((value, index) => {
     const pips = Array.from({length: 9}, (_, i) =>
       [0, 1, 2, 3, 4, 5, 6, 7, 8].includes(i) &&
@@ -1052,6 +1152,7 @@ socket.on("diceResult", async data => {
 });
 
 socket.on("gameWon", data => {
+  gameAudio.play("win");
   statusText.textContent =
     data.player === myPlayerIndex
       ? "🏆 You won!"

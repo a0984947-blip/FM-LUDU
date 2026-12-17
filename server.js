@@ -100,7 +100,10 @@ io.on("connection", socket => {
       return;
     }
 
-    const playerIndex = room.players.findIndex(player => !player);
+    const occupied = activePlayerCount(room);
+    const playerIndex = occupied === 1
+      ? 2
+      : room.players.findIndex(player => !player);
 
     room.players[playerIndex] = socket.id;
     socket.join(code);

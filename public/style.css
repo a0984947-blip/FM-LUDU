@@ -134,11 +134,11 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
 }
 
 .blue-home {
-  grid-area: 10 / 1 / 16 / 7;
+  grid-area: 10 / 10 / 16 / 16;
 }
 
 .yellow-home {
-  grid-area: 10 / 10 / 16 / 16;
+  grid-area: 10 / 1 / 16 / 7;
 }
 .red-home {
   background: #ef6262;
@@ -692,26 +692,14 @@ grid-template-rows: repeat(15, minmax(0, 1fr));
 
 /* PREMIUM SELECTABLE TOKEN GLOW */
 .track-piece.token-selectable {
-  animation: tokenGlow 0.7s ease-in-out infinite alternate !important;
-  filter:
-    drop-shadow(0 0 4px #ffffff)
-    drop-shadow(0 0 9px #ffd700)
-    drop-shadow(0 0 14px #ffffff) !important;
+  filter: drop-shadow(0 0 5px #ffd700) !important;
   cursor: pointer;
   z-index: 30 !important;
 }
 
 @keyframes tokenGlow {
-  from {
-    transform: scale(1);
-    filter: drop-shadow(0 0 5px #ffd700);
-  }
-  to {
-    transform: scale(1.35);
-    filter:
-      drop-shadow(0 0 9px #ffffff)
-      drop-shadow(0 0 16px #ffd700);
-  }
+  from { filter: drop-shadow(0 0 5px #ffd700); }
+  to { filter: drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 10px #ffd700); }
 }
 
 /* REAL 3D DICE CUBE */
@@ -1425,4 +1413,79 @@ body {
 
 #gamePanel .game-menu-wrap {
   margin-left: auto;
+}
+
+/* FM LUDU Cartoon Mascots */
+.piece img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  animation: mascot-idle 1.8s ease-in-out infinite;
+}
+
+@keyframes mascot-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(-4deg); }
+}
+
+.track-piece .token-mascot {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: mascot-run 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes mascot-run {
+  from { transform: translateY(1px) rotate(-5deg); }
+  to { transform: translateY(-2px) rotate(5deg); }
+}
+
+.track-piece.token-selectable .token-mascot {
+  animation:
+    mascot-run 0.35s ease-in-out infinite alternate,
+    tokenGlow 0.7s ease-in-out infinite alternate;
+}
+
+/* Keep home mascots fully inside their own spaces */
+.home-inner {
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 5px;
+  gap: 3px;
+}
+
+.home-inner .piece {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.home-inner .piece img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  animation: none;
+}
+
+/* Scared mascot reaction */
+.track-piece .token-mascot.mascot-scared {
+  animation: scared-reaction 0.3s ease-in-out infinite alternate;
+  transform-origin: center bottom;
+}
+
+@keyframes scared-reaction {
+  from { transform: translateX(-2px) rotate(-4deg); }
+  to { transform: translateX(2px) rotate(4deg); }
+}
+
+/* Improve mascot face visibility on the track */
+.track-piece .token-mascot {
+  width: 165% !important;
+  height: 165% !important;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  position: relative;
+  z-index: 5;
 }
