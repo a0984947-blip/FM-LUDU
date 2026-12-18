@@ -1,4 +1,4 @@
-const CACHE_NAME = "fm-ludu-v1";
+const CACHE_NAME = "fm-ludu-v2";
 
 const APP_FILES = [
   "/",
