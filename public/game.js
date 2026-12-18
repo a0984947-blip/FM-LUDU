@@ -123,65 +123,6 @@ const leaveBtn = document.getElementById("leaveRoom");
 const micToggle = document.getElementById("micToggle");
 const voiceStatus = document.getElementById("voiceStatus");
 
-const offlineStartBtn = document.getElementById("offlineStart");
-const offlineOptions = document.getElementById("offlineOptions");
-
-if (offlineStartBtn && offlineOptions) {
-  offlineStartBtn.addEventListener("click", () => {
-    offlineOptions.hidden = !offlineOptions.hidden;
-  });
-
-  document.querySelectorAll(".offline-player-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      const count = Number(button.dataset.players);
-      if (![2, 3, 4].includes(count)) return;
-
-      isOfflineGame = true;
-      offlinePlayerCount = count;
-      offlinePlayerIndices =
-        count === 2 ? [0, 2] :
-        count === 3 ? [0, 1, 2] :
-        [0, 1, 2, 3];
-      offlineTurn = offlinePlayerIndices[0];
-      offlineGameFinished = false;
-      currentRoom = "";
-      playerCount = count;
-      myPlayerIndex = 0;
-      myTurn = true;
-      currentDice = 0;
-      selectableTokens = [];
-      animationBusy = false;
-
-      positions = Array.from(
-        { length: 4 },
-        () => [-1, -1, -1, -1]
-      );
-
-      if (lobbyPanel) lobbyPanel.hidden = true;
-      if (gamePanel) gamePanel.hidden = false;
-      if (resultPanel) resultPanel.hidden = true;
-      if (micToggle) micToggle.disabled = true;
-
-      const voicePanel = document.querySelector(".voice-panel");
-      if (voicePanel) voicePanel.hidden = true;
-
-      const controls = document.querySelector(".controls");
-      if (controls) controls.hidden = true;
-
-      createOfflineDiceButtons();
-      makeTrack();
-      renderTokens();
-      showTurn(0);
-      setTurnHighlight(0);
-      updateOfflineDiceButtons();
-      updateRollButton();
-
-      statusText.textContent = count + " players offline game started!";
-    });
-  });
-}
-
-
 const menuToggle = document.getElementById("menuToggle");
 const gameMenu = document.getElementById("gameMenu");
 
@@ -210,12 +151,6 @@ if (menuToggle && gameMenu) {
 // Game state
 let currentRoom = "";
 
-// Offline game state
-let isOfflineGame = false;
-let offlineTurn = 0;
-let offlineGameFinished = false;
-let offlinePlayerCount = 0;
-let offlinePlayerIndices = [];
 let myPlayerIndex = -1;
 let myTurn = false;
 let playerCount = 0;
@@ -264,34 +199,27 @@ const wait = ms =>
   new Promise(resolve => setTimeout(resolve, ms));
 
 
-// Offline dice buttons for all four players
-function createOfflineDiceButtons() {
-  document.querySelectorAll(".home").forEach((home, player) => {
-    if (home.querySelector(".home-dice")) return;
+// Create reusable 3D dice cube
+function buildDiceCube(value = 1) {
+  const patterns = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
 
-    const button = document.createElement("button");
-    button.className = "home-dice";
-    button.type = "button";
-    button.textContent = "🎲";
-    button.dataset.player = player;
-    button.addEventListener("click", () => rollOfflineDice(player));
+  const faces = [1, 2, 3, 4, 5, 6].map(face => {
+    const pips = Array.from({length: 9}, (_, i) =>
+      patterns[face].includes(i)
+        ? '<i class="pip"></i>' : '<i></i>'
+    ).join("");
 
-    home.appendChild(button);
-  });
-}
+    return '<span class="cube-face cube-face-' + face + '">' + pips + '</span>';
+  }).join("");
 
-function updateOfflineDiceButtons() {
-  document.querySelectorAll(".home-dice").forEach(button => {
-    const player = Number(button.dataset.player);
-    button.hidden = !isOfflineGame;
-    button.disabled = !(
-      isOfflineGame &&
-      !offlineGameFinished &&
-      player === offlineTurn &&
-      currentDice === 0 &&
-      !animationBusy
-    );
-  });
+  return '<span class="dice-cube" data-value="' + value + '">' + faces + '</span>';
 }
 
 // ---------------- GAME FUNCTIONS ----------------
@@ -300,19 +228,14 @@ function updateRollButton() {
   if (!rollBtn) return;
 
   rollBtn.disabled = !(
-    (isOfflineGame || currentRoom) &&
+    currentRoom &&
     playerCount >= 2 &&
     myTurn &&
     currentDice === 0 &&
-    !animationBusy &&
-    !offlineGameFinished
+    !animationBusy
   );
 
-  const activePlayer = isOfflineGame
-    ? offlineTurn
-    : (myTurn ? myPlayerIndex : window.activeTurnPlayer);
-
-  updateOfflineDiceButtons();
+  const activePlayer = myTurn ? myPlayerIndex : window.activeTurnPlayer;
 
   if (activePlayer >= 0 && activePlayer <= 3) {
     const frameColors = ["#ed4545", "#36b879", "#4389ed", "#f3c744"];
@@ -320,8 +243,10 @@ function updateRollButton() {
   }
 }
 
-function makeTrack() {
-  document.querySelectorAll(
+function makeTrack(targetBoard = board) {
+  if (!targetBoard) return;
+
+  targetBoard.querySelectorAll(
     ".track-cell, .lane-cell"
   ).forEach(el => el.remove());
 
@@ -353,7 +278,7 @@ function makeTrack() {
     cell.style.justifyContent = "center";
     cell.style.position = "relative";
 
-    board.appendChild(cell);
+    targetBoard.appendChild(cell);
   });
 
   homeLanes.forEach((lane, player) => {
@@ -369,13 +294,13 @@ function makeTrack() {
       cell.style.background = laneColors[player];
       cell.style.position = "relative";
 
-      board.appendChild(cell);
+      targetBoard.appendChild(cell);
     });
   });
 }
 
 function getSelectableTokens() {
-  const activePlayer = isOfflineGame ? offlineTurn : myPlayerIndex;
+  const activePlayer = myPlayerIndex;
 
   if (
     currentDice === 0 ||
@@ -403,98 +328,7 @@ function getSelectableTokens() {
     .filter(index => index !== -1);
 }
 
-async function moveOfflineToken(index) {
-  const player = offlineTurn;
-  const oldPositions = positions.map(row => [...row]);
-  const position = positions[player][index];
-
-  const nextPosition = position === -1 ? 0 : position + currentDice;
-
-  if (nextPosition > 56) return;
-
-  positions[player][index] = nextPosition;
-
-  let captured = false;
-
-  if (nextPosition <= 50) {
-    const targetSquare = (player * 13 + nextPosition) % 52;
-
-    if (!safeSquares.includes(targetSquare)) {
-      const opponents = [];
-
-      for (const p of offlinePlayerIndices) {
-        if (p === player) continue;
-
-        for (let t = 0; t < 4; t++) {
-          const opponentPosition = positions[p][t];
-
-          if (opponentPosition < 0 || opponentPosition > 50) continue;
-
-          const opponentSquare = (p * 13 + opponentPosition) % 52;
-
-          if (opponentSquare === targetSquare) {
-            opponents.push({ player: p, token: t });
-          }
-        }
-      }
-
-      if (opponents.length === 1) {
-        const opponent = opponents[0];
-        positions[opponent.player][opponent.token] = -1;
-        captured = true;
-      }
-    }
-  }
-
-  const rolledSix = currentDice === 6;
-  currentDice = 0;
-  selectableTokens = [];
-
-  if (positions[player].every(pos => pos === 56)) {
-    offlineGameFinished = true;
-    myTurn = false;
-    currentDice = 0;
-    selectableTokens = [];
-    animationBusy = false;
-    renderTokens();
-    updateOfflineDiceButtons();
-    gameAudio.play("win");
-    resultTitle.textContent = playerColors[player] + " WINS!";
-    resultMessage.textContent = "Congratulations!";
-    resultPanel.hidden = false;
-    updateRollButton();
-    return;
-  }
-
-  if (!rolledSix && !captured) {
-    offlineTurn = offlinePlayerIndices[
-      (offlinePlayerIndices.indexOf(offlineTurn) + 1) % offlinePlayerIndices.length
-    ];
-  }
-
-  myPlayerIndex = offlineTurn;
-  myTurn = true;
-
-  const finalPositions = positions.map(row => [...row]);
-  positions = oldPositions.map(row => [...row]);
-
-  await animateGameUpdate({
-    positions: finalPositions,
-    players: offlinePlayerCount,
-    turn: offlineTurn
-  });
-
-  if (captured) statusText.textContent = playerColors[player] + " captured a token!";
-}
-
 function moveSelectedToken(index) {
-  if (isOfflineGame) {
-    if (animationBusy || !myTurn || currentDice === 0) return;
-    if (!selectableTokens.includes(index)) return;
-    moveOfflineToken(index);
-    return;
-  }
-
   if (
     animationBusy ||
     !myTurn ||
@@ -576,10 +410,12 @@ function isOpponentNearby(player, tokenPosition) {
 }
 
 function renderTokens() {
+  const activeBoard = board;
+  if (!activeBoard) return;
   const previousPositions = new Map();
   const previouslyScared = new Set();
 
-  document.querySelectorAll(".track-piece").forEach(el => {
+  activeBoard.querySelectorAll(".track-piece").forEach(el => {
     const id = el.dataset.tokenId;
 
     if (id) {
@@ -606,9 +442,7 @@ function renderTokens() {
   const groups = new Map();
 
   for (let player = 0; player < 4; player++) {
-    const homeTokens = document.querySelectorAll(
-      homeSelectors[player]
-    );
+    const homeTokens = activeBoard.querySelectorAll(homeSelectors[player]);
 
     for (let i = 0; i < 4; i++) {
       const position = positions[player][i];
@@ -644,7 +478,7 @@ function renderTokens() {
     pieces.forEach((item, index) => {
       const { player, token, point } = item;
 
-      const target = board.querySelector(
+      const target = activeBoard.querySelector(
         `.track-cell[data-row="${point[0]}"][data-col="${point[1]}"],
          .lane-cell[data-row="${point[0]}"][data-col="${point[1]}"]`
       );
@@ -656,7 +490,7 @@ function renderTokens() {
       piece.className = "track-piece";
 
       if (
-        player === (isOfflineGame ? offlineTurn : myPlayerIndex) &&
+        player === myPlayerIndex &&
         selectableTokens.includes(token)
       ) {
         piece.classList.add("token-selectable");
@@ -741,10 +575,13 @@ function showTurn(turn) {
 
 function setTurnHighlight(player) {
   const colors = ["#ff4545", "#35e879", "#4295ff", "#ffe34a"];
-  const homes = document.querySelectorAll(".game-board .home");
-  const dice = document.getElementById("roll");
+  const activeBoard = board;
+  if (!activeBoard) return;
 
+  const homes = activeBoard.querySelectorAll(".home");
   homes.forEach(home => home.classList.remove("turn-active"));
+
+  const dice = document.getElementById("roll");
   if (dice) {
     dice.classList.remove("dice-turn-active");
     dice.style.removeProperty("--turn-color");
@@ -842,7 +679,8 @@ async function animateGameUpdate(data) {
       ".yellow-home .piece"
     ][captured.player];
 
-    const homeToken = document.querySelectorAll(
+    const activeBoard = board;
+    const homeToken = activeBoard?.querySelectorAll(
       homeSelector
     )[captured.token];
 
@@ -859,13 +697,14 @@ async function animateGameUpdate(data) {
 
   animationBusy = false;
 
-  playerCount = data.players ?? playerCount;
   window.activeTurnPlayer = data.turn;
   setTurnHighlight(data.turn);
-  myTurn = data.turn === myPlayerIndex;
 
   currentDice = 0;
   selectableTokens = [];
+
+  playerCount = data.players ?? playerCount;
+  myTurn = data.turn === myPlayerIndex;
 
   updateRollButton();
 
@@ -1142,57 +981,7 @@ joinBtn.addEventListener("click", () => {
   statusText.textContent = "Joining room...";
 });
 
-function rollOfflineDice(player) {
-  if (
-    !isOfflineGame ||
-    offlineGameFinished ||
-    player !== offlineTurn ||
-    !myTurn ||
-    currentDice !== 0 ||
-    animationBusy
-  ) return;
-
-  gameAudio.play("roll");
-  currentDice = Math.floor(Math.random() * 6) + 1;
-
-  diceText.textContent = currentDice;
-  diceText.classList.remove("rolling");
-  void diceText.offsetWidth;
-  diceText.classList.add("rolling");
-
-  selectableTokens = getSelectableTokens();
-
-  if (selectableTokens.length === 0) {
-    statusText.textContent = playerColors[player] + " has no valid move. Turn passed!";
-    currentDice = 0;
-    selectableTokens = [];
-    offlineTurn = offlinePlayerIndices[
-      (offlinePlayerIndices.indexOf(offlineTurn) + 1) % offlinePlayerIndices.length
-    ];
-    myPlayerIndex = offlineTurn;
-    myTurn = true;
-    showTurn(offlineTurn);
-    updateRollButton();
-    renderTokens();
-    return;
-  }
-
-  if (selectableTokens.length === 1) {
-    moveSelectedToken(selectableTokens[0]);
-    return;
-  }
-
-  statusText.textContent = playerColors[player] + " rolled " + currentDice + ". Select a token!";
-  updateRollButton();
-  renderTokens();
-}
-
 rollBtn.addEventListener("click", () => {
-  if (isOfflineGame) {
-    rollOfflineDice(offlineTurn);
-    return;
-  }
-
   if (
     !currentRoom ||
     !myTurn ||
@@ -1253,11 +1042,6 @@ if (leaveBtn) {
     cleanupVoice();
 
     currentRoom = "";
-    isOfflineGame = false;
-    offlineTurn = 0;
-    offlinePlayerCount = 0;
-    offlinePlayerIndices = [];
-    offlineGameFinished = false;
 
     const voicePanel = document.querySelector(".voice-panel");
     if (voicePanel) voicePanel.hidden = false;
@@ -1267,8 +1051,8 @@ if (leaveBtn) {
 
     if (micToggle) micToggle.disabled = false;
 
-    document.querySelectorAll(".home-dice").forEach(button => {
-      button.hidden = true;
+    document.querySelectorAll(".home-dice-wrap").forEach(holder => {
+      holder.hidden = true;
     });
 
     if (gamePanel) gamePanel.hidden = true;

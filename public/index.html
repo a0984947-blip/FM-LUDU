@@ -15,15 +15,6 @@
       <div class="logo-wrap"><img src="/logo.png" class="main-logo" alt="FM LUDU"></div>
       <p class="subtitle">Play with your friends online</p>
 
-      <section class="offline-setup">
-        <button id="offlineStart" type="button">🎮 OFFLINE GAME</button>
-        <div id="offlineOptions" hidden>
-          <p>SELECT NUMBER OF PLAYERS</p>
-          <button class="offline-player-btn" data-players="2">2 PLAYERS</button>
-          <button class="offline-player-btn" data-players="3">3 PLAYERS</button>
-          <button class="offline-player-btn" data-players="4">4 PLAYERS</button>
-        </div>
-      </section>
       <section class="room">
       <button id="create">CREATE ROOM</button>
       <div class="room-code-box">
@@ -40,8 +31,10 @@
       </section>
     </section>
 
+
     <section id="gamePanel" hidden>
       <div class="game-logo-wrap"><img src="/logo.png" class="game-logo" alt="FM LUDU"></div>
+      <div class="board-wrap">
       <section class="game-board" id="board">
         <div class="home red-home">
           <h3>RED</h3>
@@ -85,6 +78,7 @@
 
         <div class="center-home" aria-hidden="true"><span class="center-trophy">🏆</span></div>
       </section>
+      </div>
 
       <div class="controls">
         <button id="roll" class="dice-frame" disabled aria-label="Roll dice">
