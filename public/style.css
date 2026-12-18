@@ -1491,3 +1491,158 @@ body {
   position: relative;
   z-index: 5;
 }
+
+/* Three-page navigation */
+#mainMenu, #botPanel {
+  width: 100%;
+  text-align: center;
+}
+
+#mainMenu .menu-actions,
+#botPanel .bot-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(85%, 320px);
+  margin: 30px auto;
+}
+
+#mainMenu button,
+#botPanel button {
+  min-height: 56px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#mainMenu button {
+  background: linear-gradient(135deg, #16c784, #087f5b);
+  color: white;
+}
+
+#botPanel button {
+  background: #2878ee;
+  color: white;
+}
+
+.page-back {
+  background: #555 !important;
+  color: white !important;
+}
+
+/* Bot game: diagonal Red vs Green */
+#botBoard .red-home {
+  grid-area: 1 / 1 / 7 / 7;
+}
+#botBoard .green-home {
+  grid-area: 10 / 10 / 16 / 16;
+}
+#botBoard .blue-home,
+#botBoard .yellow-home {
+  display: none;
+}
+
+/* MAIN MENU — MATCH LOBBY DESIGN */
+#mainMenu {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+  transform: translateY(-3vh);
+  text-align: center;
+}
+
+#mainMenu .logo-wrap {
+  max-width: 245px;
+}
+
+#mainMenu .main-logo {
+  max-height: 125px;
+}
+
+#mainMenu .subtitle {
+  margin: 0 0 5px;
+  color: #d9d4ff;
+  font-size: 12px;
+  font-weight: bold;
+  text-shadow: 0 0 10px #795cff;
+}
+
+#mainMenu .menu-room {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 12px 10px;
+  border: 1px solid #7665ff;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(35,27,91,.94), rgba(7,20,57,.97));
+  box-shadow: 0 0 18px rgba(92,74,255,.45), inset 0 0 20px rgba(89,70,255,.12);
+}
+
+#mainMenu .menu-room > button {
+  display: block;
+  width: 90%;
+  min-height: 42px;
+  margin: 5px auto;
+  border: 1px solid #a99cff;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #754cff, #168de8);
+  color: white;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  box-shadow: 0 0 13px rgba(91,105,255,.45);
+}
+
+#mainMenu .menu-online,
+#mainMenu .menu-offline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  width: 90%;
+  margin: 2px auto;
+  color: #d8d2ff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+#mainMenu .online-dot,
+#mainMenu .offline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+#mainMenu .online-dot {
+  background: #20f58b;
+  box-shadow: 0 0 7px #20f58b, 0 0 13px #20f58b;
+}
+
+#mainMenu .offline-dot {
+  background: #a5a5a5;
+  box-shadow: 0 0 6px #aaa;
+}
+
+@media (max-height: 650px) {
+  #mainMenu { transform: translateY(-1vh); }
+  #mainMenu .main-logo { max-height: 95px; }
+}
+
+/* Bot mode: diagonal Red vs Green on shared board */
+.bot-mode #board .red-home {
+  grid-area: 1 / 1 / 7 / 7;
+}
+.bot-mode #board .green-home {
+  grid-area: 10 / 10 / 16 / 16;
+}
+.bot-mode #board .blue-home,
+.bot-mode #board .yellow-home {
+  display: none !important;
+}

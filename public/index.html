@@ -11,7 +11,29 @@
 </head>
 <body>
   <main class="container">
-    <section id="lobbyPanel">
+    <section id="mainMenu">
+      <div class="logo-wrap">
+        <img src="/logo.png" class="main-logo" alt="FM LUDU">
+      </div>
+      <p class="subtitle">Play with your friends or challenge the bot</p>
+      <section class="room menu-room">
+        <div class="menu-online"><span class="online-dot"></span> ONLINE</div>
+        <button id="playFriend">PLAY WITH FRIEND</button>
+        <div class="menu-offline"><span class="offline-dot"></span> OFFLINE — NO INTERNET NEEDED</div>
+        <button id="playBot">PLAY WITH BOT</button>
+      </section>
+    </section>
+
+  <section id="botPanel" hidden>
+    <h2>PLAY WITH BOT</h2>
+    <div class="bot-actions">
+      <button id="startBot">START GAME</button>
+      <button id="botBack" class="page-back">BACK</button>
+    </div>
+  </section>
+
+  <section id="lobbyPanel" hidden>
+    <button id="lobbyBack" class="page-back" type="button">← BACK</button>
       <div class="logo-wrap"><img src="/logo.png" class="main-logo" alt="FM LUDU"></div>
       <p class="subtitle">Play with your friends online</p>
 

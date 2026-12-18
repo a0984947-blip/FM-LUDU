@@ -53,7 +53,7 @@ const createBtn = document.getElementById("create");
 const joinBtn = document.getElementById("join");
 const roomInput = document.getElementById("roomCode");
 const copyRoomBtn = document.getElementById("copyRoom");
-const enterRoomBtn = document.getElementById("enterRoom");
+
 if (copyRoomBtn) {
   copyRoomBtn.addEventListener("click", async () => {
     const code = roomInput.value.trim();
@@ -102,17 +102,31 @@ const diceText = document.getElementById("dice");
 const board = document.getElementById("board");
 const gamePanel = document.getElementById("gamePanel");
 const lobbyPanel = document.getElementById("lobbyPanel");
-if (enterRoomBtn) {
-  enterRoomBtn.addEventListener("click", () => {
-    if (!currentRoom) return;
 
-    if (gamePanel) gamePanel.hidden = false;
-    if (lobbyPanel) lobbyPanel.hidden = true;
+const mainMenu = document.getElementById("mainMenu");
+const botPanel = document.getElementById("botPanel");
 
-    socket.emit("voice-ready", currentRoom);
-    updateRollButton();
-  });
-}
+document.getElementById("lobbyBack")?.addEventListener("click", () => {
+  lobbyPanel.hidden = true;
+  mainMenu.hidden = false;
+});
+
+
+document.getElementById("playBot")?.addEventListener("click", () => {
+  mainMenu.hidden = true;
+  botPanel.hidden = false;
+});
+
+document.getElementById("playFriend")?.addEventListener("click", () => {
+  mainMenu.hidden = true;
+  lobbyPanel.hidden = false;
+});
+
+document.getElementById("botBack")?.addEventListener("click", () => {
+  botPanel.hidden = true;
+  mainMenu.hidden = false;
+});
+
 
 const resultPanel = document.getElementById("resultPanel");
 const resultTitle = document.getElementById("resultTitle");
@@ -226,17 +240,15 @@ function buildDiceCube(value = 1) {
 
 function updateRollButton() {
   if (!rollBtn) return;
-
   rollBtn.disabled = !(
-    currentRoom &&
+    (botMode || currentRoom) &&
     playerCount >= 2 &&
     myTurn &&
     currentDice === 0 &&
-    !animationBusy
+    !animationBusy &&
+    !botBusy
   );
-
   const activePlayer = myTurn ? myPlayerIndex : window.activeTurnPlayer;
-
   if (activePlayer >= 0 && activePlayer <= 3) {
     const frameColors = ["#ed4545", "#36b879", "#4389ed", "#f3c744"];
     rollBtn.style.setProperty("--turn-color", frameColors[activePlayer]);
@@ -329,28 +341,83 @@ function getSelectableTokens() {
 }
 
 function moveSelectedToken(index) {
-  if (
-    animationBusy ||
-    !myTurn ||
-    currentDice === 0 ||
-    playerCount < 2 ||
-    !currentRoom
-  ) return;
-
+  if (animationBusy || !myTurn || currentDice === 0 || playerCount < 2) return;
   if (!selectableTokens.includes(index)) {
-    statusText.textContent =
-      "Invalid token! Select another.";
+    statusText.textContent = "Invalid token! Select another.";
     return;
   }
 
-  socket.emit("moveToken", {
-    code: currentRoom,
-    tokenIndex: index
-  });
+  if (botMode) {
+    const dice = currentDice;
+    const from = positions[0][index];
+    const to = from === -1 ? 0 : from + dice;
+    if (to > 56) return;
 
+    animationBusy = true;
+    currentDice = 0;
+    selectableTokens = [];
+    updateRollButton();
+
+    (async () => {
+      const steps = from === -1 ? [0] : Array.from(
+        {length: to - from}, (_, i) => from + i + 1
+      );
+      for (const step of steps) {
+        gameAudio.play("move");
+        positions[0][index] = step;
+        renderTokens();
+        await wait(145);
+      }
+
+      if (to <= 50) {
+        const point = getTokenPoint(0, to);
+        const safe = [0, 8, 13, 21, 26, 34, 39, 47].includes(to);
+        if (!safe) {
+          for (let t = 0; t < 4; t++) {
+            if (positions[1][t] >= 0 && positions[1][t] <= 50) {
+              const enemy = getTokenPoint(1, positions[1][t]);
+              if (enemy && enemy[0] === point[0] && enemy[1] === point[1]) {
+                positions[1][t] = -1;
+                gameAudio.play("capture");
+              }
+            }
+          }
+        }
+      }
+
+      renderTokens();
+      animationBusy = false;
+
+      if (positions[0].every(v => v === 56)) {
+        gameAudio.play("win");
+        statusText.textContent = "তুমি জিতেছো!";
+        myTurn = false;
+        updateRollButton();
+        return;
+      }
+
+      if (dice === 6) {
+        myTurn = true;
+        myPlayerIndex = 0;
+        setTurnHighlight(0);
+        statusText.textContent = "৬ পেয়েছো! আবার ডাইস ফেলো।";
+      } else {
+        myTurn = false;
+        window.activeTurnPlayer = 1;
+        setTurnHighlight(1);
+        statusText.textContent = "Bot-এর পালা...";
+        updateRollButton();
+        setTimeout(botPlayTurn, 850);
+      }
+      updateRollButton();
+    })();
+    return;
+  }
+
+  if (!currentRoom) return;
+  socket.emit("moveToken", {code: currentRoom, tokenIndex: index});
   currentDice = 0;
   selectableTokens = [];
-
   updateRollButton();
   statusText.textContent = "Moving token...";
 }
@@ -374,13 +441,11 @@ function selectToken(player, index) {
 
 function getTokenPoint(player, position) {
   if (position < 0 || position > 56) return null;
-
+  const geometryPlayer = botMode && player === 1 ? 3 : player;
   if (position <= 50) {
-    const start = player * 13;
-    return path[(start + position) % 52];
+    return path[(geometryPlayer * 13 + position) % 52];
   }
-
-  return homeLanes[player][position - 51];
+  return homeLanes[geometryPlayer][position - 51];
 }
 
 function isOpponentNearby(player, tokenPosition) {
@@ -558,6 +623,124 @@ function renderTokens() {
     });
   }
 }
+
+
+// ---------------- SHARED BOARD BOT MODE ----------------
+let botMode = false;
+let botBusy = false;
+
+function displayLocalDice(value) {
+  const faces = [1, 2, 3, 4, 5, 6].map(v => {
+    const spots = {
+      1:[4], 2:[0,8], 3:[0,4,8],
+      4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]
+    }[v];
+    const pips = Array.from({length:9}, (_,i) =>
+      spots.includes(i) ? '<i class="pip"></i>' : '<i></i>'
+    ).join("");
+    return '<span class="cube-face cube-face-' + v + '">' + pips + '</span>';
+  }).join("");
+  diceText.innerHTML = '<span class="dice-cube" data-value="' + value + '">' + faces + '</span>';
+}
+
+async function botPlayTurn() {
+  if (!botMode || botBusy) return;
+  botBusy = true;
+  myTurn = false;
+  myPlayerIndex = 1;
+  window.activeTurnPlayer = 1;
+  setTurnHighlight(1);
+  updateRollButton();
+
+  await wait(700);
+  gameAudio.play("roll");
+  const dice = Math.floor(Math.random() * 6) + 1;
+  displayLocalDice(dice);
+  if (dice === 6) gameAudio.play("six");
+  await wait(900);
+
+  currentDice = dice;
+  const legal = getSelectableTokens();
+  if (legal.length) {
+    const chosen = legal.sort((a,b) => positions[1][b] - positions[1][a])[0];
+    const from = positions[1][chosen];
+    const to = from === -1 ? 0 : from + dice;
+    if (to <= 56) {
+      const steps = from === -1 ? [0] : Array.from(
+        {length:to-from}, (_,i) => from+i+1
+      );
+      animationBusy = true;
+      for (const step of steps) {
+        gameAudio.play("move");
+        positions[1][chosen] = step;
+        renderTokens();
+        await wait(145);
+      }
+
+      if (to <= 50) {
+        const point = getTokenPoint(1, to);
+        const safe = [0,8,13,21,26,34,39,47].includes(to);
+        if (!safe) {
+          for (let t=0;t<4;t++) {
+            if (positions[0][t] >= 0 && positions[0][t] <= 50) {
+              const enemy = getTokenPoint(0, positions[0][t]);
+              if (enemy && enemy[0] === point[0] && enemy[1] === point[1]) {
+                positions[0][t] = -1;
+                gameAudio.play("capture");
+              }
+            }
+          }
+        }
+      }
+      animationBusy = false;
+      renderTokens();
+    }
+  }
+
+  currentDice = 0;
+  selectableTokens = [];
+  botBusy = false;
+
+  if (positions[1].every(v => v === 56)) {
+    gameAudio.play("win");
+    statusText.textContent = "Bot জিতেছে!";
+    updateRollButton();
+    return;
+  }
+
+  if (dice === 6) {
+    setTimeout(botPlayTurn, 650);
+  } else {
+    myPlayerIndex = 0;
+    myTurn = true;
+    window.activeTurnPlayer = 0;
+    setTurnHighlight(0);
+    statusText.textContent = "তোমার পালা — ডাইস ফেলো";
+    updateRollButton();
+  }
+}
+
+document.getElementById("startBot")?.addEventListener("click", () => {
+  botMode = true;
+  botBusy = false;
+  document.body.classList.add("bot-mode");
+  currentRoom = "";
+  myPlayerIndex = 0;
+  playerCount = 2;
+  myTurn = true;
+  currentDice = 0;
+  selectableTokens = [];
+  animationBusy = false;
+  positions = Array.from({length:4}, () => [-1,-1,-1,-1]);
+  botPanel.hidden = true;
+  lobbyPanel.hidden = true;
+  gamePanel.hidden = false;
+  document.querySelectorAll(".home-dice-wrap").forEach(el => el.hidden = true);
+  setTurnHighlight(0);
+  renderTokens();
+  updateRollButton();
+  statusText.textContent = "তোমার পালা — ডাইস ফেলো";
+});
 
 function showTurn(turn) {
   window.activeTurnPlayer = turn;
@@ -964,6 +1147,8 @@ rollBtn.disabled = true;
 makeTrack();
 renderTokens();
 
+
+
 createBtn.addEventListener("click", () => {
   socket.emit("createRoom");
   statusText.textContent = "Creating room...";
@@ -982,20 +1167,40 @@ joinBtn.addEventListener("click", () => {
 });
 
 rollBtn.addEventListener("click", () => {
-  if (
-    !currentRoom ||
-    !myTurn ||
-    playerCount < 2 ||
-    currentDice !== 0 ||
-    animationBusy
-  ) return;
+  if ((!botMode && !currentRoom) || !myTurn || playerCount < 2 ||
+      currentDice !== 0 || animationBusy || botBusy) return;
 
   gameAudio.play("roll");
   rollBtn.disabled = true;
-
   diceText.classList.remove("rolling");
   void diceText.offsetWidth;
   diceText.classList.add("rolling");
+
+  if (botMode) {
+    const value = Math.floor(Math.random() * 6) + 1;
+    displayLocalDice(value);
+    if (value === 6) gameAudio.play("six");
+    currentDice = value;
+    selectableTokens = getSelectableTokens();
+    if (selectableTokens.length === 1) {
+      moveSelectedToken(selectableTokens[0]);
+    } else if (selectableTokens.length === 0) {
+      currentDice = 0;
+      statusText.textContent = "চাল দেওয়ার গুটি নেই।";
+      if (value === 6) {
+        statusText.textContent = "৬ পেয়েছো! আবার ডাইস ফেলো।";
+      } else {
+        myTurn = false;
+        window.activeTurnPlayer = 1;
+        setTurnHighlight(1);
+        setTimeout(botPlayTurn, 700);
+      }
+    } else {
+      statusText.textContent = "তোমার গুটি বেছে নাও।";
+    }
+    updateRollButton();
+    return;
+  }
 
   socket.emit("rollDice", currentRoom);
 });
@@ -1099,7 +1304,9 @@ socket.on("roomCreated", data => {
   playerCount = 1;
 
   roomInput.value = data.code;
-if (enterRoomBtn) enterRoomBtn.disabled = false;
+if (gamePanel) gamePanel.hidden = false;
+  if (lobbyPanel) lobbyPanel.hidden = true;
+  socket.emit("voice-ready", currentRoom);
 
   if (micToggle) micToggle.disabled = false;
 
