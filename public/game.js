@@ -441,7 +441,7 @@ function selectToken(player, index) {
 
 function getTokenPoint(player, position) {
   if (position < 0 || position > 56) return null;
-  const geometryPlayer = botMode && player === 1 ? 2 : player;
+  const geometryPlayer = botMode ? (player === 0 ? 2 : player === 1 ? 0 : player) : player;
   if (position <= 50) {
     return path[(geometryPlayer * 13 + position) % 52];
   }
@@ -451,7 +451,8 @@ function getTokenPoint(player, position) {
 function isOpponentNearby(player, tokenPosition) {
   if (tokenPosition < 0 || tokenPosition > 50) return false;
 
-  const myTrackPosition = (player * 13 + tokenPosition) % 52;
+  const myGeometry = botMode ? (player === 0 ? 2 : player === 1 ? 0 : player) : player;
+  const myTrackPosition = (myGeometry * 13 + tokenPosition) % 52;
 
   for (let opponent = 0; opponent < 4; opponent++) {
     if (opponent === player) continue;
@@ -460,7 +461,7 @@ function isOpponentNearby(player, tokenPosition) {
       if (enemyPosition < 0 || enemyPosition > 50) continue;
 
       const enemyTrackPosition =
-        (opponent * 13 + enemyPosition) % 52;
+        ((botMode ? (opponent === 0 ? 2 : opponent === 1 ? 0 : opponent) : opponent) * 13 + enemyPosition) % 52;
 
       const difference =
         Math.abs(myTrackPosition - enemyTrackPosition);
