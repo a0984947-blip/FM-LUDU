@@ -1646,3 +1646,40 @@ body {
 .bot-mode #board .yellow-home {
   display: none !important;
 }
+
+/* FINAL LAYOUT FIX */
+#gamePanel .board-wrap {
+  order: 2;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+#gamePanel .game-logo-wrap {
+  order: 1;
+  flex-shrink: 0;
+  margin: 2px auto 4px;
+}
+
+#gamePanel .game-board {
+  order: 1;
+  margin: 4px auto;
+}
+
+#gamePanel .controls {
+  order: 3;
+}
+
+#mainMenu {
+  justify-content: center;
+  transform: translateY(-5vh);
+  gap: 8px;
+}
+
+#mainMenu .logo-wrap {
+  margin-bottom: 12px;
+}
+
+#mainMenu .menu-room {
+  margin-top: 8px;
+}

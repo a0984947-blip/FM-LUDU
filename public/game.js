@@ -114,7 +114,7 @@ document.getElementById("lobbyBack")?.addEventListener("click", () => {
 
 document.getElementById("playBot")?.addEventListener("click", () => {
   mainMenu.hidden = true;
-  botPanel.hidden = false;
+  document.getElementById("startBot")?.click();
 });
 
 document.getElementById("playFriend")?.addEventListener("click", () => {
@@ -441,7 +441,7 @@ function selectToken(player, index) {
 
 function getTokenPoint(player, position) {
   if (position < 0 || position > 56) return null;
-  const geometryPlayer = botMode && player === 1 ? 3 : player;
+  const geometryPlayer = botMode && player === 1 ? 2 : player;
   if (position <= 50) {
     return path[(geometryPlayer * 13 + position) % 52];
   }
@@ -1261,7 +1261,13 @@ if (leaveBtn) {
     });
 
     if (gamePanel) gamePanel.hidden = true;
+    if (botMode) {
+      botMode = false;
+      document.body.classList.remove("bot-mode");
+      if (mainMenu) mainMenu.hidden = false;
+    } else {
       if (lobbyPanel) lobbyPanel.hidden = false;
+    }
     myPlayerIndex = -1;
     myTurn = false;
     playerCount = 0;
